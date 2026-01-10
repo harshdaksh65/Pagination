@@ -1,61 +1,80 @@
-import axios from 'axios'
 import React, { useEffect, useState } from 'react'
+import axios from 'axios'
 import ProductCard from './Component/ProductCard'
 
-const page_size = 10;
-
 function App() {
-  const [products, setProducts] = useState([])
 
-  const fetchdata = async () => {
+  const [products, setProducts] = useState([]);
+
+  const No_of_product = 15
+  const No_of_pages = Math.ceil(products.length/No_of_product);
+
+  const [aIdx , setaIdx] = useState(0);
+
+  const start = No_of_product*aIdx
+  const end = start + No_of_product
+
+  const array = new Array(No_of_pages).fill(0)
+  console.log(No_of_pages)
+
+  const fetchdata = async ()=>{
     try {
-      const res = await axios.get('https://dummyjson.com/products?limit=500')
-      // axios returns the payload on `res.data`
-      setProducts(res.data.products)
-      console.log('fetched products count:', res.data.products.length)
-    } catch (err) {
-      console.error('Failed to fetch products:', err)
+      const data = await axios.get('https://dummyjson.com/products?limit=500')
+      setProducts(data.data.products);
+    } catch (error) {
+      console.log(error);
     }
   }
-  
-  const [currentpage, setcurrentpage] = useState(0);
 
-  const total_Products = products.length;
-  const no_of_pages = Math.ceil(total_Products/page_size);
-  const startpro = currentpage*page_size;
-  const endpro = startpro + page_size;
-  const active_page = currentpage;
-
-  useEffect(() => {
-    fetchdata()
-  }, [])
-
-  const handleleft = ()=>{
-    setcurrentpage((prev)=>prev-1)
+  const handleprev = ()=>{
+    setaIdx((prev)=>{
+      if(prev >0){
+        return prev-1;
+      }
+      else return prev
+    })
+    if(aIdx === 0 ){
+      alert("You are on first page");
+    }
   }
 
-  const handleright = ()=>{
-    setcurrentpage((prev)=>prev+1)
+  const handlenext = ()=>{
+    setaIdx((prev)=>{
+      if(prev <array.length -1){
+        return prev+1;
+      }
+      else return prev
+    })
+    if(aIdx === array.length -1){
+      alert("you are on last page");
+    }
   }
+
+  useEffect(()=>{
+      fetchdata();
+  },[])
 
   return (
-    <div className='p-4'>
-      <div className='text-4xl font-bold text-center mb-4'>Pagination</div>
-      <div className='flex justify-center items-center'>
-        <button disabled={currentpage == 0} onClick={handleleft} className='border m-2 px-3 py-1 cursor-pointer'>👈</button>
-        {[...Array(no_of_pages).keys()].map((n)=>(
-        <button className={`border m-2 px-3 py-1 cursor-pointer ${n === active_page ?  "bg-amber-400" : "bg-white"}`} onClick={()=>setcurrentpage(n)}>{n+1}</button>
-        
-      ))}
-      <button disabled={currentpage === no_of_pages-1} onClick={handleright} className='border m-2 px-3 py-1 cursor-pointer'>👉</button>
+    <div >
+      <h1 className='text-4xl font-semibold text-center'>Pagingation</h1>
+      <div className='flex justify-center items-center gap-2 mt-4'>
+        <button onClick={handleprev} className='border w-8 h-8'>👈</button>
+        {array.map((v,idx)=>{
+        return <button onClick={()=>setaIdx(idx)} className={`border w-8 h-8 ${idx === aIdx ? "bg-amber-300 border-2 rounded-md" : ""}`}>{idx+1}</button>
+      })}
+      <button onClick={handlenext} className='border w-8 h-8'>👉</button>
       </div>
-      <div className='flex flex-wrap justify-center items-center'>
-        {products.slice(startpro,endpro).map((p) => (
-          <ProductCard key={p.id} image={p.thumbnail} title={p.title} />
-        ))}
+      <div className='flex flex-wrap justify-center items-center' >
+        {products.slice(start,end).map((p)=>{
+        return <ProductCard key={p.id} image={p.thumbnail} title={p.title}/>
+      })}
       </div>
+      
     </div>
   )
 }
+
+// 0 -> 10
+// 10 -> 20
 
 export default App
